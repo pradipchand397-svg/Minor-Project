@@ -8,6 +8,15 @@ dependencies = [
     "albumentations>=2.0.8",
     "numpy>=2.5.1",
     "pillow>=12.3.0",
-    "torch>=2.13.0",
-    "torchvision>=0.28.0",
+    "torch>=2.5.1",
+    "torchvision>=0.20.1",
 ]
+
+[tool.uv.sources]
+torch = { index = "pytorch" }
+torchvision = { index = "pytorch" }
+
+[[tool.uv.index]]
+name = "pytorch"
+url = "https://download.pytorch.org/whl/cu121"
+explicit = true
