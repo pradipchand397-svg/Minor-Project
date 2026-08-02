@@ -36,33 +36,43 @@ def resize_and_pad(
     target_height: int = TARGET_HEIGHT,
     target_width: int = TARGET_WIDTH,
 ) -> Image.Image:
-    """Resize an image to a fixed height (preserving aspect ratio), then
-    center-pad it to a fixed width with white.
+    """Resize an image to fit within fixed dimensions, then pad to exactly fill them.
+
+    Unlike a naive height-locked resize, this scales by whichever
+    dimension (width or height) is more constraining, so text is never
+    cropped -- it may end up smaller for very wide/long words, but it
+    is always fully visible. The image is then centered and padded
+    with white on whichever axis has leftover space.
 
     Args:
         image: Input PIL image (any mode).
         target_height: Required output height in pixels. Must stay at
             36 to match the pretrained CNN's conv5 kernel.
-        target_width: Output width in pixels; images narrower than
-            this are padded, wider ones are not (should be pre-checked
-            by the caller).
+        target_width: Required output width in pixels.
 
     Returns:
-        A PIL image of size ``(target_width, target_height)``.
+        A PIL image of exactly size ``(target_width, target_height)``.
     """
     img_tensor = transforms.ToTensor()(image)
     _, h, w = img_tensor.shape
 
-    aspect_ratio = w / h
-    new_width = int(target_height * aspect_ratio)
-    image = transforms.Resize((target_height, new_width))(image)
+    # Scale by the more constraining dimension so nothing overflows and
+    # gets cropped -- this is the critical difference from a height-only
+    # resize, which silently cuts off long words wider than target_width.
+    scale = min(target_height / h, target_width / w)
+    new_height = max(1, round(h * scale))
+    new_width = max(1, round(w * scale))
 
-    img_tensor = transforms.ToTensor()(image)
-    _, _, new_w = img_tensor.shape
+    image = transforms.Resize((new_height, new_width))(image)
 
-    padding_left = (target_width - new_w) // 2
-    padding_right = target_width - new_w - padding_left
-    padding = (padding_left, 0, padding_right, 0)  # (left, top, right, bottom)
+    padding_left = (target_width - new_width) // 2
+    padding_right = target_width - new_width - padding_left
+    padding_top = (target_height - new_height) // 2
+    padding_bottom = target_height - new_height - padding_top
+
+    # All four padding values are guaranteed >= 0 here, since scale was
+    # chosen as the minimum ratio -- no negative padding, no cropping.
+    padding = (padding_left, padding_top, padding_right, padding_bottom)
     image = TF.pad(image, padding, fill=255)  # white padding, matches grayscale bg
 
     return image

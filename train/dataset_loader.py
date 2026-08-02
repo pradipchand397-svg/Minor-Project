@@ -49,7 +49,16 @@ def load_charlist(charlist_path: Path) -> tuple[list[str], dict[str, int], dict[
         raise FileNotFoundError(f"Charlist file not found: {charlist_path}")
 
     with charlist_path.open("r", encoding="utf-8") as handle:
-        charlist_str = handle.read().strip()
+        charlist_str = handle.read()
+
+    # Only strip a single trailing newline (however the file was saved),
+    # NOT generic whitespace -- a plain .strip() would silently delete an
+    # intentional space character if it sits at the start or end of the
+    # charlist, which matters since Nepali signboard labels can contain
+    # multi-word phrases (e.g. "गायत्री नदी").
+    charlist_str = charlist_str.replace("\r\n", "\n")
+    if charlist_str.endswith("\n"):
+        charlist_str = charlist_str[:-1]
 
     if not charlist_str:
         raise ValueError(f"Charlist file is empty: {charlist_path}")

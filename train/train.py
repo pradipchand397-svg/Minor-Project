@@ -19,6 +19,7 @@ Usage
         --epochs 25 \\
         --patience 5
 
+        python train/train.py --train-labels data/split/train/labels.csv --train-images data/split/train/images --val-labels data/split/val/labels.csv --val-images data/split/val/images --charlist essential/charlist.txt --pretrained pretrained/Text_recognition_model.pth --save-path models/ --epochs 25 --patience 10
 Output
 ------
 Checkpoints are saved to ``<save-path>/CRNN_recognition_model_<YYYYMMDD>.pth``
@@ -143,11 +144,16 @@ def greedy_decode(output: torch.Tensor, idx_to_char: dict[int, str], blank_label
 def load_pretrained_weights(model: CRNN, pretrained_path: Path | None) -> CRNN:
     """Load pretrained weights into the model, if a path is provided.
 
-    Uses ``strict=True`` since (for a full-coverage charlist, verified
-    via ``check_charlist.py``) every layer shape is expected to match
-    exactly. If you extended the charlist and the shapes no longer
-    match, this will raise -- see the README note about partial
-    (non-strict) loading in that case.
+    Tries a strict load first (every layer shape matches exactly, as
+    verified by ``check_charlist.py`` when your charlist is unchanged
+    from the pretrained model's). If the charlist was extended (e.g. a
+    space character was added for multi-word phrases), the number of
+    output classes changes, which changes the final linear layer's
+    shape. In that case, this falls back to a partial load: every layer
+    except ``linear.weight``/``linear.bias`` is still reused from the
+    pretrained CNN + BLSTM (the expensive, generally-useful part of
+    transfer learning), and only the final classification layer is
+    left at its fresh random initialization to be learned from scratch.
 
     Args:
         model: A freshly constructed :class:`CRNN` instance.
@@ -166,8 +172,35 @@ def load_pretrained_weights(model: CRNN, pretrained_path: Path | None) -> CRNN:
         raise FileNotFoundError(f"Pretrained checkpoint not found: {pretrained_path}")
 
     state_dict = torch.load(pretrained_path, map_location="cpu", weights_only=True)
-    model.load_state_dict(state_dict, strict=True)
-    logger.info("Loaded pretrained weights from %s", pretrained_path)
+
+    try:
+        model.load_state_dict(state_dict, strict=True)
+        logger.info("Loaded pretrained weights from %s (exact match, strict=True)", pretrained_path)
+        return model
+    except RuntimeError as exc:
+        logger.warning(
+            "Strict load failed (likely a charlist size change): %s. "
+            "Falling back to partial load: reusing CNN + BLSTM weights, "
+            "reinitializing only the final classification layer.",
+            exc,
+        )
+
+    model_state = model.state_dict()
+    compatible_state = {}
+    skipped_keys = []
+    for key, value in state_dict.items():
+        if key in model_state and model_state[key].shape == value.shape:
+            compatible_state[key] = value
+        else:
+            skipped_keys.append(key)
+
+    model_state.update(compatible_state)
+    model.load_state_dict(model_state)
+    logger.info(
+        "Partially loaded pretrained weights from %s. Reused %d/%d layers. "
+        "Reinitialized (not loaded): %s",
+        pretrained_path, len(compatible_state), len(state_dict), skipped_keys,
+    )
     return model
 
 
