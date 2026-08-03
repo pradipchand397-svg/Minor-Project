@@ -25,10 +25,11 @@ import torchvision.transforms.functional as TF
 from PIL import Image
 from torchvision import transforms
 
-#: Fixed input dimensions required by the CNN architecture. Do not change
+#: Fixed input dimensions required by 
+# the CNN architecture. Do not change
 #: target_height=36 without also redesigning conv5's kernel size.
 TARGET_HEIGHT = 36
-TARGET_WIDTH = 128
+TARGET_WIDTH = 192 #before 128
 
 
 def resize_and_pad(
