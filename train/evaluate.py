@@ -20,7 +20,7 @@ Usage
         --checkpoint models/CRNN_recognition_model_20260726.pth \\
         --output-mismatches data/split/test/mismatches.csv
 
-        python train/evaluate.py --test-labels data/split/test/labels.csv --test-images data/split/test/images --charlist essential/charlist.txt --checkpoint models/CRNN_recognition_model_20260802.pth --output-mismatches data/split/test/mismatches.csv
+        python train/evaluate.py --test-labels data/split/test/labels.csv --test-images data/split/test/images --charlist essential/charlist.txt --checkpoint models/CRNN_recognition_model_20260803.pth --output-mismatches data/split/test/mismatches.csv
 """
 
 from __future__ import annotations
