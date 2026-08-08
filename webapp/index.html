@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Nepali Signboard Recognition</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #f4f5f7;
+    color: #1f2430;
+    margin: 0;
+    padding: 40px 20px;
+  }
+  .container { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 1.6rem; margin-bottom: 4px; }
+  .subtitle { color: #666; margin-bottom: 28px; font-size: 0.95rem; }
+
+  .card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    margin-bottom: 24px;
+  }
+
+  form { display: flex; flex-direction: column; gap: 14px; }
+  input[type="file"] {
+    border: 1px dashed #c7cad1;
+    border-radius: 8px;
+    padding: 16px;
+    background: #fafbfc;
+  }
+  button {
+    background: #2f6feb;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 18px;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+  button:hover { background: #2559c4; }
+
+  .error {
+    background: #fdecea;
+    color: #a12622;
+    border: 1px solid #f5c2be;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+  }
+
+  .result-image { max-width: 100%; border-radius: 8px; margin-bottom: 16px; border: 1px solid #eaeaea; }
+
+  .field-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: #888; margin-bottom: 2px; }
+  .nepali-text { font-size: 1.4rem; margin-bottom: 16px; }
+  .english-text { font-size: 1.15rem; color: #2f6feb; }
+  .translation-error { font-size: 0.9rem; color: #a12622; font-style: italic; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #eee; }
+  th { color: #888; font-weight: 600; font-size: 0.75rem; text-transform: uppercase; }
+  .muted { color: #999; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Nepali Signboard Recognition</h1>
+  <div class="subtitle">Upload a signboard photo to recognize the Nepali text and translate it to English.</div>
+
+  {% if error %}
+    <div class="error">{{ error }}</div>
+  {% endif %}
+
+  <div class="card">
+    <form action="/predict" method="post" enctype="multipart/form-data">
+      <div class="field-label">Signboard image (PNG / JPG)</div>
+      <input type="file" name="image" accept=".png,.jpg,.jpeg" required>
+      <button type="submit">Recognize &amp; Translate</button>
+    </form>
+  </div>
+
+  {% if result %}
+  <div class="card">
+    <img class="result-image" src="/{{ result.image_url }}" alt="Uploaded signboard">
+
+    <div class="field-label">Recognized (Nepali)</div>
+    <div class="nepali-text">{{ result.recognized_text }}</div>
+
+    <div class="field-label">Translation (English)</div>
+    {% if result.translated_text %}
+      <div class="english-text">{{ result.translated_text }}</div>
+    {% else %}
+      <div class="translation-error">
+        Translation unavailable{% if result.translation_error %}: {{ result.translation_error }}{% endif %}
+      </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if log %}
+  <div class="card">
+    <div class="field-label" style="margin-bottom: 10px;">Recent predictions</div>
+    <table>
+      <thead>
+        <tr><th>Time</th><th>Nepali</th><th>English</th></tr>
+      </thead>
+      <tbody>
+        {% for entry in log %}
+        <tr>
+          <td class="muted">{{ entry.timestamp }}</td>
+          <td>{{ entry.recognized_text }}</td>
+          <td>{{ entry.translated_text if entry.translated_text else '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</div>
+</body>
+</html>
