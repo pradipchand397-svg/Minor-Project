@@ -1,32 +1,3 @@
-"""
-app.py
-======
-
-Flask web application for the Nepali signboard OCR project. Lets a
-user upload an image, runs it through the trained CRNN model
-(train/predict.py's loading/inference logic), snaps the prediction to
-the nearest known vocabulary word when close enough
-(train/lexicon_correct.py), and translates the result into English via
-LibreTranslate (webapp/translate.py).
-
-Run
----
-    cd webapp
-    python app.py
-
-Then open http://localhost:5000
-
-Configuration
--------------
-Set the LIBRETRANSLATE_URL (and LIBRETRANSLATE_API_KEY, if your
-instance needs one) environment variables before running
-(see webapp/translate.py for setup instructions). If it's not set,
-recognition still works -- translation is skipped with a clear message
-in the UI rather than crashing the app.
-"""
-
-from __future__ import annotations
-
 import json
 import logging
 import os
@@ -88,26 +59,6 @@ def allowed_file(filename: str) -> bool:
 
 
 def find_latest_model(models_dir: Path) -> Path:
-    """Find the most recently dated trained checkpoint in models_dir.
-
-    Looks for files matching ``CRNN_recognition_model_YYYYMMDD.pth``
-    (the naming convention train/train.py saves checkpoints with) and
-    picks the one with the latest date. Deliberately does NOT fall back
-    to the original pretrained/ Hindi model: that model's final layer
-    doesn't match your charlist, so silently using it would produce
-    meaningless predictions instead of a clear "train a model first"
-    error.
-
-    Args:
-        models_dir: Directory to search for checkpoint files.
-
-    Returns:
-        Path to the most recently dated checkpoint.
-
-    Raises:
-        FileNotFoundError: If ``models_dir`` doesn't exist or contains
-            no matching checkpoint files.
-    """
     if not models_dir.is_dir():
         raise FileNotFoundError(
             f"Models directory not found: {models_dir}. Train a model first with train/train.py."

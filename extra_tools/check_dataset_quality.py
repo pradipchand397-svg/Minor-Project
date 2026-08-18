@@ -29,11 +29,11 @@ bad" -- review the report (or at least a sample of it) before using
 
 Usage
 -----
-    python check_dataset_quality.py --labels data/generated/labels.csv --images data/generated/images
+    python extra_tools/check_dataset_quality.py --labels data/generated/labels.csv --images data/generated/images
 
     # After reviewing the report:
-    python check_dataset_quality.py --labels data/generated/labels.csv --images data/generated/images --delete
-    python clean_labels.py --labels data/generated/labels.csv --images data/generated/images
+    python extra_tools/check_dataset_quality.py --labels data/generated/labels.csv --images data/generated/images --delete
+    python extra_tools/clean_labels.py --labels data/generated/labels.csv --images data/generated/images
 """
 
 from __future__ import annotations

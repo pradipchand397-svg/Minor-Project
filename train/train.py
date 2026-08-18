@@ -20,6 +20,7 @@ Usage
         --patience 5
 
         python train/train.py --train-labels data/split/train/labels.csv --train-images data/split/train/images --val-labels data/split/val/labels.csv --val-images data/split/val/images --charlist essential/charlist.txt --pretrained pretrained/Text_recognition_model.pth --save-path models/ --epochs 25 --patience 10
+        python train/train.py --pretrained models/CRNN_recognition_model_20260803.pth --save-path models/ --epochs 25 --patience 5
 Output
 ------
 Checkpoints are saved to ``<save-path>/CRNN_recognition_model_<YYYYMMDD>.pth``

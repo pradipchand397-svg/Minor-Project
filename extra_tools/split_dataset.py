@@ -22,7 +22,7 @@ Usage
         --train-ratio 0.8 \\
         --val-ratio 0.1 \\
         --test-ratio 0.1
-python split_dataset.py --labels data/generated/labels.csv --images data/generated/images --output data/split
+python extra_tools/split_dataset.py --labels data/generated/labels.csv --images data/generated/images --output data/split
 Output
 ------
 data/split/
