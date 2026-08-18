@@ -239,6 +239,39 @@
       color: var(--muted);
     }
 
+    .setup-hint {
+      margin-top: 2px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(59, 130, 246, 0.08);
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      color: var(--primary-dark);
+      font-size: 0.86rem;
+      line-height: 1.55;
+    }
+
+    .setup-hint strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.78rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: #1e40af;
+    }
+
+    .setup-key {
+      margin-top: 8px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px dashed rgba(59, 130, 246, 0.35);
+      font-size: 0.8rem;
+      font-family: "Consolas", "Courier New", monospace;
+      color: #1e3a8a;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
     .submit-btn {
       display: inline-flex;
       justify-content: center;
@@ -452,6 +485,12 @@
             </div>
           </div>
         </label>
+
+        <div class="setup-hint">
+          <strong>Translation Setup</strong>
+          Add your Google key in the project .env file to enable stable translation.
+          <div class="setup-key">GOOGLE_TRANSLATE_API_KEY=YOUR_API_KEY_HERE</div>
+        </div>
 
         <button class="submit-btn" type="submit">Recognize &amp; Translate</button>
       </form>

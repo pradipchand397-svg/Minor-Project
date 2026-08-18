@@ -17,6 +17,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 import torch  # noqa: E402
+from dotenv import load_dotenv  # noqa: E402
 
 from train.predict import load_model, predict_image  # noqa: E402
 from train.lexicon_correct import Lexicon  # noqa: E402
@@ -44,6 +45,27 @@ UPLOAD_FOLDER.mkdir(parents=True, exist_ok=True)
 LOG_DIR.mkdir(parents=True, exist_ok=True)
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+# Load environment variables from project-level .env when present.
+load_dotenv(PROJECT_ROOT / ".env")
+
+
+def friendly_translation_error_message(exc: TranslationError) -> str:
+    """Convert provider-level translation failures into concise UI messages.
+
+    Args:
+        exc: The low-level translation exception.
+
+    Returns:
+        A short message suitable for end users.
+    """
+    message = str(exc)
+    if "No Google Translate API key found" in message:
+        return (
+            "Translation service is not configured yet. "
+            "Add GOOGLE_TRANSLATE_API_KEY in your .env file."
+        )
+    return "Translation service is temporarily unavailable. Please try again later."
 
 
 def allowed_file(filename: str) -> bool:
@@ -204,7 +226,7 @@ def predict_route():
     try:
         translated_text = translate_text(recognized_text)
     except TranslationError as exc:
-        translation_error = str(exc)
+        translation_error = friendly_translation_error_message(exc)
         logger.warning("Translation failed: %s", exc)
 
     result = {
